@@ -14,6 +14,7 @@ if len(sys.argv) > 1:
         ET.fromstring(z.read("config.xml").decode("utf-8"))
         js = z.read("js/launcher-ui.js").decode("utf-8")
         assert "__atNC" in js and "Mm=6e4" in js and "translate3d(0,`+-c+`px,0)" in js
+        assert "__cwC" in js and "c!==w&&(w=c,l())" in js
         assert "fonts/googlesans/googlesans-arabic-1.woff2" not in z.namelist()
         with tempfile.TemporaryDirectory() as td:
             for name in z.namelist():
