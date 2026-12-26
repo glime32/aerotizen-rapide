@@ -329,6 +329,34 @@ def patch_aerotizen(src: Path, dst: Path) -> None:
             elif name == "js/launcher-ui.js":
                 js = data.decode("utf-8")
                 js = strip_aerotizen_locales(js)
+                # Backport commit #481 : cacher getAppMetaData et ignorer les paquets cachés (1111 ms -> 3 ms)
+                old_cw = (
+                    "Lf=({catalog:e,runtime:t,createRequest:n,now:r})=>{let i=new Map,a=0,o=!1,"
+                    "s=()=>{let e=[...i];i.clear(),e.forEach(([e,t])=>{t();try{e.abort()}catch(e){}})};"
+                    "return{discover(n){if(o)return[];let r=Object.create(null);n.forEach(e=>{"
+                    "let n=e.packageId||e.id,i=r[n]||(r[n]={apps:[],supported:!1});i.apps.push(e);"
+                    "try{var a,o;let n=(a=t.tizen)==null||(a=a.application)==null||(o=a.getAppMetaData)==null?void 0:o.call(a,e.id);"
+                    "Array.isArray(n)&&(i.supported=i.supported||n.some(Ff))}catch(e){}});"
+                )
+                new_cw = (
+                    "Lf=({catalog:e,runtime:t,createRequest:n,now:r})=>{let i=new Map,__cwC=new Map,a=0,o=!1,"
+                    "s=()=>{let e=[...i];i.clear(),e.forEach(([e,t])=>{t();try{e.abort()}catch(e){}})};"
+                    "return{discover(n){if(o)return[];let r=Object.create(null),__vis=new Set;"
+                    "n.forEach(e=>{let p=e.packageId||e.id,g=r[p]||(r[p]={apps:[],supported:!1});g.apps.push(e);"
+                    "if(e.show!==!1&&e.name&&!t.config.HIDDEN_APPS.test(e.id))__vis.add(p);});"
+                    "__vis.forEach(p=>{let g=r[p];for(let e of g.apps){if(g.supported)break;"
+                    "if(__cwC.has(e.id)){if(__cwC.get(e.id))g.supported=!0;continue}"
+                    "try{var a,b;let m=(a=t.tizen)==null||(a=a.application)==null||(b=a.getAppMetaData)==null?void 0:b.call(a,e.id);"
+                    "if(Array.isArray(m)){let ok=m.some(Ff);__cwC.set(e.id,ok);if(ok)g.supported=!0}}catch(e){}}});"
+                )
+                js = require_replace(js, old_cw, new_cw, "AeroTizen #481 getAppMetaData cache")
+                # Backport PR #550 : ne notifier le slider Réglages que quand il gagne/perd le focus (68 ms -> 6 ms)
+                js = require_replace(
+                    js,
+                    "return yc({isActive:()=>t&&i.getSnapshot()===n,subscribe:i.subscribe,onCancel:o.reset,",
+                    "return yc({isActive:()=>t&&i.getSnapshot()===n,subscribe:l=>{let w=i.getSnapshot()===n;return i.subscribe(()=>{let c=i.getSnapshot()===n;c!==w&&(w=c,l())})},onCancel:o.reset,",
+                    "AeroTizen PR #550 slider subscribe",
+                )
                 # Backport PR #554 : poser transform directement sur .rows au lieu de --home-offset hérité
                 js = require_replace(
                     js,
