@@ -14,6 +14,8 @@ Si une version plus récente d'AeroTizen a changé une ancre, le script s'arrêt
 
 ## Utilisation
 
+**Télécharger :** [dernière version](https://github.com/glime32/aerotizen-rapide/releases/latest), prêt à servir.
+
 ```sh
 python3 tools/fabriquer.py aerotizen-launcher-3.9.0.wgt -o construit/aerotizen-opti.wgt
 python3 tools/essais.py construit/aerotizen-opti.wgt

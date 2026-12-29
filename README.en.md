@@ -14,6 +14,8 @@ If a newer AeroTizen release changes an expected anchor, the script stops instea
 
 ## Usage
 
+**Download:** [latest release](https://github.com/glime32/aerotizen-rapide/releases/latest), ready to use.
+
 ```sh
 python3 tools/fabriquer.py aerotizen-launcher-3.9.0.wgt -o construit/aerotizen-opti.wgt
 python3 tools/essais.py construit/aerotizen-opti.wgt
